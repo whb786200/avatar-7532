@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMA 图书馆</title>
+  <style>
+    :root {
+      --bg:     #0d1520;
+      --bg2:    #111d2e;
+      --card:   #182435;
+      --border: #1e3a5f;
+      --accent: #38bdf8;
+      --accent2:#0ea5e9;
+      --text:   #e0f2fe;
+      --muted:  #5b8db8;
+      --green:  #34d399;
+      --yellow: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+      background: var(--bg); color: var(--text);
+      height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    header {
+      padding: 12px 20px; background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    }
+    .logo {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #0369a1, #38bdf8);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .header-info h1 { font-size: 15px; color: var(--accent); font-weight: 600; }
+    .header-info p  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); margin-left: auto;
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    nav {
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+      display: flex; padding: 0 16px; flex-shrink: 0;
+    }
+    nav button {
+      background: none; border: none; cursor: pointer;
+      padding: 10px 14px; color: var(--muted); font-size: 13px;
+      border-bottom: 2px solid transparent; transition: all .2s;
+    }
+    nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+    nav button:hover  { color: var(--text); }
+
+    .panel { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .panel.active { display: flex; }
+    .scroll-panel { flex: 1; overflow-y: auto; padding: 16px; }
+    .scroll-panel::-webkit-scrollbar { width: 4px; }
+    .scroll-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .panel-header h2 { font-size: 14px; color: var(--accent); font-weight: 600; }
+
+    /* Stats bar */
+    .stats-bar {
+      padding: 10px 16px; background: var(--bg2); border-bottom: 1px solid var(--border);
+      display: flex; gap: 20px; flex-shrink: 0;
+    }
+    .stat-item { text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    /* Search */
+    .search-wrap {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1; padding: 8px 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 13px; outline: none;
+      transition: border-color .2s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--muted); }
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .btn-primary { background: var(--accent2); color: white; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-sm { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 4px 10px; font-size: 11px; }
+    .btn-sm:hover { border-color: var(--accent); color: var(--text); }
+    .btn-danger-sm { background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 4px 8px; font-size: 11px; }
+    .btn-danger-sm:hover { background: #ef4444; color: white; }
+
+    /* Doc cards */
+    .doc-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .doc-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #0369a1, #38bdf8);
+      display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+    }
+    .doc-body { flex: 1; min-width: 0; }
+    .doc-title { font-size: 13px; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .doc-meta  { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .doc-tags  { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .tag-badge {
+      padding: 1px 8px; border-radius: 12px; font-size: 10px;
+      background: #0c2a4a; color: var(--accent2); border: 1px solid #1e3a5f;
+    }
+    .doc-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    /* Upload panel */
+    .upload-area {
+      border: 2px dashed var(--border); border-radius: 10px;
+      padding: 30px; text-align: center; color: var(--muted);
+      font-size: 13px; cursor: pointer; transition: border-color .2s;
+      margin-bottom: 14px;
+    }
+    .upload-area:hover { border-color: var(--accent); color: var(--text); }
+    .upload-icon { font-size: 32px; margin-bottom: 8px; }
+    .upload-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .form-row { margin-bottom: 10px; }
+    .form-row label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .form-row input, .form-row textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: 13px; padding: 7px 10px; outline: none;
+    }
+    .form-row input:focus, .form-row textarea:focus { border-color: var(--accent); }
+    .form-row textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
+    .empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+    .msg-bar { font-size: 12px; text-align: center; padding: 6px; min-height: 24px; border-radius: 6px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📚</div>
+  <div class="header-info">
+    <h1>IMA 图书馆</h1>
+    <p>智能物料库 · 文档管理 · 知识检索</p>
+  </div>
+  <div class="status-dot" id="dot"></div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-val" id="stat-total">-</div>
+    <div class="stat-label">文档总数</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val" id="stat-search">0</div>
+    <div class="stat-label">搜索结果</div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('browse',this)">📂 浏览</button>
+  <button onclick="switchTab('upload',this)">➕ 上传</button>
+</nav>
+
+<!-- ── Browse ─────────────────────────────────── -->
+<div class="panel active" id="browse-panel">
+  <div class="scroll-panel">
+    <div class="search-wrap">
+      <input class="search-input" id="search-input" placeholder="搜索文档标题或内容..."
+        oninput="onSearchInput(this.value)" />
+      <button class="btn btn-primary" onclick="doSearch()">🔍</button>
+    </div>
+    <div id="doc-list">
+      <div class="empty-state"><div class="icon">⏳</div><p>加载中...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Upload ─────────────────────────────────── -->
+<div class="panel" id="upload-panel">
+  <div class="scroll-panel">
+    <div class="panel-header"><h2>➕ 添加文档</h2></div>
+    <div class="upload-form">
+      <div class="form-row">
+        <label>标题 *</label>
+        <input type="text" id="new-title" placeholder="文档标题" />
+      </div>
+      <div class="form-row">
+        <label>内容 *</label>
+        <textarea id="new-content" placeholder="文档正文内容..." rows="5"></textarea>
+      </div>
+      <div class="form-row">
+        <label>标签（逗号分隔）</label>
+        <input type="text" id="new-tags" placeholder="例如：指南,教程,API" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addDoc()">📥 保存文档</button>
+      <div class="msg-bar" id="upload-msg"></div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div class="panel-header"><h2>📁 文件上传</h2></div>
+      <div class="upload-area" onclick="document.getElementById('file-input').click()">
+        <div class="upload-icon">📁</div>
+        <p>点击选择文件上传</p>
+        <p style="font-size:11px;margin-top:4px">支持 PDF · DOC · TXT · JPG · PNG · MP4</p>
+        <input type="file" id="file-input" style="display:none" onchange="uploadFile(this)" multiple />
+      </div>
+      <div class="msg-bar" id="file-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const panelMap = { browse:'browse-panel', upload:'upload-panel' };
+  function switchTab(name, btn) {
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(panelMap[name]).classList.add('active');
+    if (name==='browse') loadDocs();
+  }
+
+  let allDocs = [];
+  let searchTimer = null;
+
+  async function loadDocs() {
+    const el = document.getElementById('doc-list');
+    try {
+      const data = await fetch('/docs').then(r=>r.json());
+      allDocs = data.documents || data || [];
+      document.getElementById('stat-total').textContent = allDocs.length;
+      renderDocs(allDocs);
+    } catch {
+      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>加载失败</p></div>';
+    }
+  }
+
+  function renderDocs(docs) {
+    const el = document.getElementById('doc-list');
+    document.getElementById('stat-search').textContent = docs.length;
+    if (!docs.length) {
+      el.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>暂无文档</p></div>';
+      return;
+    }
+    el.innerHTML = docs.map(d => `
+      <div class="doc-card">
+        <div class="doc-icon">📄</div>
+        <div class="doc-body">
+          <div class="doc-title">${d.title}</div>
+          <div class="doc-meta">${(d.content||'').slice(0,60)}${(d.content||'').length>60?'...':''}</div>
+          ${d.tags&&d.tags.length ? `<div class="doc-tags">${d.tags.map(t=>`<span class="tag-badge">${t}</span>`).join('')}</div>` : ''}
+        </div>
+        <div class="doc-actions">
+          <button class="btn btn-danger-sm" onclick="deleteDoc(${d.id})">×</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function onSearchInput(val) {
+    clearTimeout(searchTimer);
+    if (!val.trim()) { renderDocs(allDocs); return; }
+    searchTimer = setTimeout(() => doSearch(), 300);
+  }
+
+  async function doSearch() {
+    const q = document.getElementById('search-input').value.trim();
+    if (!q) { renderDocs(allDocs); return; }
+    try {
+      const data = await fetch(`/search?q=${encodeURIComponent(q)}`).then(r=>r.json());
+      renderDocs(data.results || data || []);
+    } catch { renderDocs(allDocs); }
+  }
+
+  async function deleteDoc(id) {
+    if (!confirm('确认删除？')) return;
+    try {
+      await fetch(`/docs/${id}`, { method: 'DELETE' });
+      allDocs = allDocs.filter(d => d.id !== id);
+      document.getElementById('stat-total').textContent = allDocs.length;
+      renderDocs(allDocs);
+    } catch {}
+  }
+
+  async function addDoc() {
+    const title   = document.getElementById('new-title').value.trim();
+    const content = document.getElementById('new-content').value.trim();
+    const tagsRaw = document.getElementById('new-tags').value.trim();
+    const msg = document.getElementById('upload-msg');
+    if (!title || !content) { showMsg(msg,'⚠️ 标题和内容不能为空','#f87171'); return; }
+    const tags = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [];
+    try {
+      await fetch('/docs', {
+        method: 'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ title, content, tags })
+      });
+      showMsg(msg,'✅ 保存成功','#34d399');
+      document.getElementById('new-title').value='';
+      document.getElementById('new-content').value='';
+      document.getElementById('new-tags').value='';
+    } catch { showMsg(msg,'❌ 保存失败','#f87171'); }
+  }
+
+  async function uploadFile(input) {
+    const msg = document.getElementById('file-msg');
+    const files = Array.from(input.files);
+    if (!files.length) return;
+    showMsg(msg, `上传中 (${files.length} 个文件)...`, '#fbbf24');
+    let ok = 0;
+    for (const file of files) {
+      try {
+        const fd = new FormData(); fd.append('file', file);
+        await fetch('/upload', { method:'POST', body: fd });
+        ok++;
+      } catch {}
+    }
+    showMsg(msg, ok===files.length ? `✅ 上传成功 (${ok} 个)` : `⚠️ 成功 ${ok}/${files.length}`, ok===files.length ? '#34d399' : '#fbbf24');
+    input.value = '';
+  }
+
+  function showMsg(el, text, color) {
+    el.textContent = text; el.style.color = color;
+    setTimeout(() => { el.textContent = ''; }, 4000);
+  }
+
+  fetch('/health').then(r => {
+    document.getElementById('dot').style.background = r.ok ? '#34d399' : '#f87171';
+  }).catch(() => { document.getElementById('dot').style.background = '#f87171'; });
+
+  loadDocs();
+</script>
+</body>
+</html>

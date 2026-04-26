@@ -1,0 +1,1 @@
+{"skill":"investigate","type":"pitfall","key":"deepseek-max-tokens","insight":"DeepSeek max_tokens 上限 8192，超出返回 400 invalid_request_error","confidence":9,"source":"通用经验-2026-04-13","files":["C:/Robots/7531/core/chat_engine.py"],"fix":"使用 min(cfg.get('max_tokens', 4096), 8192)"}

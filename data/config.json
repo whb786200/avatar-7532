@@ -1,0 +1,41 @@
+{
+  "project": {
+    "name": "7532IMA智库助手",
+    "version": "1.0.0",
+    "port": 8004,
+    "description": "为智能体提供可读写的物料库"
+  },
+  "api": {
+    "deepseek_api_key": "${DEEPSEEK_API_KEY}",
+    "model": "deepseek-chat",
+    "temperature": 0.5
+  },
+  "storage": {
+    "database_path": "data/ima_library.db",
+    "upload_dir": "uploads",
+    "max_file_size": 104857600,
+    "allowed_extensions": [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".jpg", ".png", ".mp4", ".mp3"]
+  },
+  "search": {
+    "enable_semantic_search": true,
+    "enable_vector_search": true,
+    "enable_keyword_search": true,
+    "max_results": 50
+  },
+  "integration": {
+    "existing_ima_url": "http://localhost:8001",
+    "sync_interval": 3600
+  },
+  "features": {
+    "enable_document_parsing": true,
+    "enable_knowledge_graph": true,
+    "enable_smart_search": true,
+    "enable_template_generation": true
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "logs/server.log",
+    "max_size_mb": 10,
+    "backup_count": 5
+  }
+}
